@@ -1,0 +1,1195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quantum Scientific Calculator | Advanced Features</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', 'Arial', sans-serif;
+        }
+
+        body {
+            min-height: 100vh;
+            background: linear-gradient(135deg, #0a0a1a 0%, #1a1a3a 100%);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+            position: relative;
+            color: #fff;
+        }
+
+        /* Particle Background */
+        #particles-canvas {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 1;
+        }
+
+        /* Main Container */
+        .container {
+            position: relative;
+            z-index: 2;
+            width: 95%;
+            max-width: 900px;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            padding: 20px;
+        }
+
+        /* Header */
+        .header {
+            text-align: center;
+            padding: 15px;
+            background: rgba(20, 20, 50, 0.7);
+            backdrop-filter: blur(10px);
+            border-radius: 15px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.5),
+                        0 0 20px rgba(0, 150, 255, 0.2);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .header h1 {
+            font-size: 2.2rem;
+            background: linear-gradient(to right, #00f2fe, #4facfe);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            margin-bottom: 5px;
+        }
+
+        .header p {
+            color: #a0a0ff;
+            font-size: 0.9rem;
+            opacity: 0.8;
+        }
+
+        /* Calculator Body */
+        .calculator-body {
+            display: flex;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+
+        /* Display Section */
+        .display-section {
+            flex: 1;
+            min-width: 300px;
+            background: rgba(20, 20, 50, 0.7);
+            backdrop-filter: blur(10px);
+            border-radius: 15px;
+            padding: 20px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.5),
+                        0 0 20px rgba(0, 150, 255, 0.2);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        /* Display Screen */
+        .display-container {
+            background: rgba(10, 10, 30, 0.9);
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 20px;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            box-shadow: inset 0 0 15px rgba(0, 0, 0, 0.5);
+        }
+
+        .display-top {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 10px;
+            font-size: 0.9rem;
+            color: #8888ff;
+        }
+
+        .mode-indicator {
+            display: flex;
+            gap: 10px;
+        }
+
+        .mode {
+            padding: 3px 8px;
+            background: rgba(100, 150, 255, 0.2);
+            border-radius: 3px;
+        }
+
+        .memory-indicator {
+            color: #4facfe;
+        }
+
+        .main-display {
+            font-size: 2.8rem;
+            font-weight: bold;
+            text-align: right;
+            color: #ffffff;
+            min-height: 60px;
+            overflow: hidden;
+            word-break: break-all;
+        }
+
+        .expression-display {
+            font-size: 1.2rem;
+            color: #8888ff;
+            text-align: right;
+            min-height: 30px;
+            margin-bottom: 10px;
+            overflow: hidden;
+        }
+
+        /* Memory Functions */
+        .memory-functions {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .memory-btn {
+            padding: 12px 5px;
+            background: linear-gradient(145deg, #2d2d6d, #1f1f4f);
+            border: none;
+            border-radius: 8px;
+            color: #e0e0ff;
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: all 0.2s;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.3);
+        }
+
+        .memory-btn:hover {
+            background: linear-gradient(145deg, #3d3d8d, #2f2f6f);
+            box-shadow: 0 0 10px rgba(100, 150, 255, 0.4);
+        }
+
+        /* Buttons Section */
+        .buttons-section {
+            flex: 2;
+            min-width: 500px;
+            background: rgba(20, 20, 50, 0.7);
+            backdrop-filter: blur(10px);
+            border-radius: 15px;
+            padding: 20px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.5),
+                        0 0 20px rgba(0, 150, 255, 0.2);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        /* Mode Toggle */
+        .mode-toggle {
+            display: flex;
+            margin-bottom: 20px;
+            background: rgba(30, 30, 70, 0.8);
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        .mode-btn {
+            flex: 1;
+            padding: 12px;
+            background: none;
+            border: none;
+            color: #a0a0ff;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .mode-btn.active {
+            background: linear-gradient(145deg, #4facfe, #00f2fe);
+            color: white;
+            font-weight: bold;
+        }
+
+        /* Buttons Grid - Basic Mode */
+        .buttons-grid {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            grid-gap: 12px;
+            margin-bottom: 15px;
+        }
+
+        .button-row {
+            display: contents;
+        }
+
+        button {
+            border: none;
+            padding: 18px 5px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            box-shadow: 0 5px 10px rgba(0, 0, 0, 0.3);
+            position: relative;
+            overflow: hidden;
+        }
+
+        button:active {
+            transform: scale(0.95);
+        }
+
+        /* Button Categories */
+        .number-btn {
+            background: linear-gradient(145deg, #2a2a5c, #1f1f45);
+            color: #e0e0ff;
+        }
+
+        .number-btn:hover {
+            background: linear-gradient(145deg, #3a3a7c, #2a2a65);
+            box-shadow: 0 0 15px rgba(100, 150, 255, 0.4);
+        }
+
+        .basic-op {
+            background: linear-gradient(145deg, #ff6b6b, #ff4757);
+            color: white;
+        }
+
+        .basic-op:hover {
+            background: linear-gradient(145deg, #ff7b7b, #ff5767);
+            box-shadow: 0 0 15px rgba(255, 107, 107, 0.5);
+        }
+
+        .equals-btn {
+            background: linear-gradient(145deg, #00cec9, #00b894);
+            color: white;
+        }
+
+        .equals-btn:hover {
+            background: linear-gradient(145deg, #00ded9, #00c8a4);
+            box-shadow: 0 0 15px rgba(0, 206, 201, 0.5);
+        }
+
+        .clear-btn {
+            background: linear-gradient(145deg, #fd79a8, #e84393);
+            color: white;
+        }
+
+        .clear-btn:hover {
+            background: linear-gradient(145deg, #ff89b8, #f853a3);
+            box-shadow: 0 0 15px rgba(253, 121, 168, 0.5);
+        }
+
+        .sci-btn {
+            background: linear-gradient(145deg, #a29bfe, #6c5ce7);
+            color: white;
+        }
+
+        .sci-btn:hover {
+            background: linear-gradient(145deg, #b2abff, #7c6cf7);
+            box-shadow: 0 0 15px rgba(108, 92, 231, 0.5);
+        }
+
+        .trig-btn {
+            background: linear-gradient(145deg, #74b9ff, #0984e3);
+            color: white;
+        }
+
+        .trig-btn:hover {
+            background: linear-gradient(145deg, #84c9ff, #1994f3);
+            box-shadow: 0 0 15px rgba(116, 185, 255, 0.5);
+        }
+
+        .log-btn {
+            background: linear-gradient(145deg, #55efc4, #00b894);
+            color: white;
+        }
+
+        .log-btn:hover {
+            background: linear-gradient(145deg, #65ffd4, #10c8a4);
+            box-shadow: 0 0 15px rgba(85, 239, 196, 0.5);
+        }
+
+        .const-btn {
+            background: linear-gradient(145deg, #ffeaa7, #fdcb6e);
+            color: #333;
+        }
+
+        .const-btn:hover {
+            background: linear-gradient(145deg, #fffab7, #fddb7e);
+            box-shadow: 0 0 15px rgba(255, 234, 167, 0.5);
+        }
+
+        /* Scientific Functions Grid */
+        .scientific-grid {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            grid-gap: 12px;
+            margin-top: 15px;
+        }
+
+        /* History Panel */
+        .history-panel {
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 350px;
+            height: 100%;
+            background: rgba(15, 15, 40, 0.95);
+            backdrop-filter: blur(10px);
+            padding: 20px;
+            transition: left 0.5s ease;
+            z-index: 3;
+            overflow-y: auto;
+            box-shadow: 5px 0 15px rgba(0, 0, 0, 0.5);
+        }
+
+        .history-panel.active {
+            left: 0;
+        }
+
+        .history-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .history-header h3 {
+            color: #4facfe;
+        }
+
+        .close-history {
+            background: none;
+            border: none;
+            color: #ff6b6b;
+            font-size: 1.5rem;
+            cursor: pointer;
+            padding: 5px;
+        }
+
+        .history-list {
+            list-style-type: none;
+        }
+
+        .history-item {
+            padding: 12px;
+            margin-bottom: 10px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 8px;
+            border-left: 4px solid #4facfe;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .history-item:hover {
+            background: rgba(255, 255, 255, 0.1);
+            transform: translateX(5px);
+        }
+
+        .history-equation {
+            color: #a0a0ff;
+            font-size: 0.95rem;
+            margin-bottom: 5px;
+        }
+
+        .history-result {
+            font-weight: bold;
+            color: #00f2fe;
+            font-size: 1.1rem;
+        }
+
+        /* Footer */
+        .footer {
+            text-align: center;
+            color: #8888ff;
+            font-size: 0.8rem;
+            padding: 10px;
+            opacity: 0.7;
+        }
+
+        /* Responsive */
+        @media (max-width: 850px) {
+            .calculator-body {
+                flex-direction: column;
+            }
+            
+            .buttons-section, .display-section {
+                min-width: 100%;
+            }
+            
+            .history-panel {
+                width: 100%;
+            }
+            
+            .main-display {
+                font-size: 2.2rem;
+            }
+            
+            button {
+                padding: 15px 5px;
+                font-size: 1rem;
+            }
+        }
+
+        /* Animation */
+        @keyframes glow {
+            0% { box-shadow: 0 0 10px rgba(100, 150, 255, 0.5); }
+            50% { box-shadow: 0 0 20px rgba(100, 150, 255, 0.8); }
+            100% { box-shadow: 0 0 10px rgba(100, 150, 255, 0.5); }
+        }
+
+        .display-section, .buttons-section {
+            animation: glow 4s infinite;
+        }
+    </style>
+</head>
+<body>
+    <!-- History Panel -->
+    <div class="history-panel" id="historyPanel">
+        <div class="history-header">
+            <h3><i class="fas fa-history"></i> Calculation History</h3>
+            <button class="close-history" id="closeHistory">&times;</button>
+        </div>
+        <ul class="history-list" id="historyList">
+            <!-- History items will be added here -->
+        </ul>
+    </div>
+
+    <!-- Main Container -->
+    <div class="container">
+        <!-- Header -->
+        <div class="header">
+            <h1><i class="fas fa-atom"></i> QUANTUM SCIENTIFIC CALCULATOR</h1>
+            <p>Advanced calculator with trigonometric, logarithmic, exponential, and memory functions</p>
+        </div>
+
+        <!-- Calculator Body -->
+        <div class="calculator-body">
+            <!-- Display Section -->
+            <div class="display-section">
+                <div class="display-container">
+                    <div class="display-top">
+                        <div class="mode-indicator">
+                            <span class="mode" id="angleMode">DEG</span>
+                            <span class="mode" id="calcMode">BASIC</span>
+                        </div>
+                        <div class="memory-indicator" id="memoryStatus">MEM: 0</div>
+                    </div>
+                    <div class="expression-display" id="expressionDisplay"></div>
+                    <div class="main-display" id="mainDisplay">0</div>
+                </div>
+
+                <!-- Memory Functions -->
+                <div class="memory-functions">
+                    <button class="memory-btn" data-action="mc">MC</button>
+                    <button class="memory-btn" data-action="mr">MR</button>
+                    <button class="memory-btn" data-action="m+">M+</button>
+                    <button class="memory-btn" data-action="m-">M-</button>
+                    <button class="memory-btn" data-action="ms">MS</button>
+                </div>
+
+                <!-- Basic Controls -->
+                <div class="buttons-grid">
+                    <!-- Row 1 -->
+                    <button class="clear-btn" data-action="ac">AC</button>
+                    <button class="clear-btn" data-action="c">C</button>
+                    <button class="clear-btn" data-action="backspace"><i class="fas fa-backspace"></i></button>
+                    <button class="sci-btn" data-operation="%">%</button>
+                    <button class="sci-btn" data-operation="1/x">1/x</button>
+                    
+                    <!-- Row 2 -->
+                    <button class="sci-btn" data-operation="x²">x²</button>
+                    <button class="sci-btn" data-operation="x³">x³</button>
+                    <button class="sci-btn" data-operation="√x">√x</button>
+                    <button class="sci-btn" data-operation="∛x">∛x</button>
+                    <button class="sci-btn" data-operation="x^y">x^y</button>
+                    
+                    <!-- Row 3 -->
+                    <button class="sci-btn" data-operation="10^x">10^x</button>
+                    <button class="sci-btn" data-operation="e^x">e^x</button>
+                    <button class="log-btn" data-operation="log">log</button>
+                    <button class="log-btn" data-operation="ln">ln</button>
+                    <button class="const-btn" data-value="π">π</button>
+                </div>
+            </div>
+
+            <!-- Buttons Section -->
+            <div class="buttons-section">
+                <!-- Mode Toggle -->
+                <div class="mode-toggle">
+                    <button class="mode-btn active" data-mode="basic">BASIC</button>
+                    <button class="mode-btn" data-mode="scientific">SCIENTIFIC</button>
+                    <button class="mode-btn" data-mode="trigonometric">TRIGONOMETRY</button>
+                </div>
+
+                <!-- Basic Calculator (Default) -->
+                <div class="buttons-grid" id="basicButtons">
+                    <!-- Row 1 -->
+                    <button class="number-btn" data-number="7">7</button>
+                    <button class="number-btn" data-number="8">8</button>
+                    <button class="number-btn" data-number="9">9</button>
+                    <button class="basic-op" data-operation="÷">÷</button>
+                    <button class="sci-btn" data-action="history"><i class="fas fa-history"></i></button>
+                    
+                    <!-- Row 2 -->
+                    <button class="number-btn" data-number="4">4</button>
+                    <button class="number-btn" data-number="5">5</button>
+                    <button class="number-btn" data-number="6">6</button>
+                    <button class="basic-op" data-operation="×">×</button>
+                    <button class="sci-btn" data-operation="!">n!</button>
+                    
+                    <!-- Row 3 -->
+                    <button class="number-btn" data-number="1">1</button>
+                    <button class="number-btn" data-number="2">2</button>
+                    <button class="number-btn" data-number="3">3</button>
+                    <button class="basic-op" data-operation="−">−</button>
+                    <button class="const-btn" data-value="e">e</button>
+                    
+                    <!-- Row 4 -->
+                    <button class="number-btn" data-number="0">0</button>
+                    <button class="number-btn" data-number=".">.</button>
+                    <button class="sci-btn" data-action="toggle-sign">±</button>
+                    <button class="basic-op" data-operation="+">+</button>
+                    <button class="sci-btn" data-action="angle-toggle">DEG/RAD</button>
+                    
+                    <!-- Row 5 -->
+                    <button class="clear-btn" data-action="clear">CE</button>
+                    <button class="equals-btn" data-action="equals" style="grid-column: span 4;">=</button>
+                </div>
+
+                <!-- Scientific Functions -->
+                <div class="scientific-grid" id="scientificButtons" style="display: none;">
+                    <!-- Row 1 -->
+                    <button class="sci-btn" data-operation="sin">sin</button>
+                    <button class="sci-btn" data-operation="cos">cos</button>
+                    <button class="sci-btn" data-operation="tan">tan</button>
+                    <button class="sci-btn" data-operation="sin⁻¹">sin⁻¹</button>
+                    <button class="sci-btn" data-operation="cos⁻¹">cos⁻¹</button>
+                    
+                    <!-- Row 2 -->
+                    <button class="sci-btn" data-operation="tan⁻¹">tan⁻¹</button>
+                    <button class="sci-btn" data-operation="log₂">log₂</button>
+                    <button class="sci-btn" data-operation="ln">ln</button>
+                    <button class="sci-btn" data-operation="e^x">e^x</button>
+                    <button class="sci-btn" data-operation="2^x">2^x</button>
+                    
+                    <!-- Row 3 -->
+                    <button class="sci-btn" data-operation="mod">mod</button>
+                    <button class="sci-btn" data-operation="abs">|x|</button>
+                    <button class="sci-btn" data-operation="floor">floor</button>
+                    <button class="sci-btn" data-operation="ceil">ceil</button>
+                    <button class="sci-btn" data-operation="rand">Rand</button>
+                </div>
+
+                <!-- Trigonometric Functions -->
+                <div class="scientific-grid" id="trigonometricButtons" style="display: none;">
+                    <!-- Row 1 -->
+                    <button class="trig-btn" data-operation="sin">sin</button>
+                    <button class="trig-btn" data-operation="cos">cos</button>
+                    <button class="trig-btn" data-operation="tan">tan</button>
+                    <button class="trig-btn" data-operation="csc">csc</button>
+                    <button class="trig-btn" data-operation="sec">sec</button>
+                    
+                    <!-- Row 2 -->
+                    <button class="trig-btn" data-operation="cot">cot</button>
+                    <button class="trig-btn" data-operation="sinh">sinh</button>
+                    <button class="trig-btn" data-operation="cosh">cosh</button>
+                    <button class="trig-btn" data-operation="tanh">tanh</button>
+                    <button class="trig-btn" data-operation="asinh">asinh</button>
+                    
+                    <!-- Row 3 -->
+                    <button class="trig-btn" data-operation="acosh">acosh</button>
+                    <button class="trig-btn" data-operation="atanh">atanh</button>
+                    <button class="trig-btn" data-operation="sin⁻¹">sin⁻¹</button>
+                    <button class="trig-btn" data-operation="cos⁻¹">cos⁻¹</button>
+                    <button class="trig-btn" data-operation="tan⁻¹">tan⁻¹</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Footer -->
+        <div class="footer">
+            <p>Quantum Calculator v2.0 • Includes all scientific functions • Press Shift for secondary functions</p>
+        </div>
+    </div>
+
+    <!-- Canvas for particles -->
+    <canvas id="particles-canvas"></canvas>
+
+    <script>
+        // ========== CALCULATOR STATE ==========
+        let currentDisplay = '0';
+        let expression = '';
+        let previousValue = null;
+        let currentOperation = null;
+        let memory = 0;
+        let isDegreeMode = true;
+        let isScientificMode = false;
+        let calculationHistory = [];
+        let lastResult = null;
+
+        // ========== DOM ELEMENTS ==========
+        const mainDisplay = document.getElementById('mainDisplay');
+        const expressionDisplay = document.getElementById('expressionDisplay');
+        const historyPanel = document.getElementById('historyPanel');
+        const historyList = document.getElementById('historyList');
+        const closeHistoryButton = document.getElementById('closeHistory');
+        const memoryStatus = document.getElementById('memoryStatus');
+        const angleMode = document.getElementById('angleMode');
+        const calcMode = document.getElementById('calcMode');
+        
+        // Mode buttons
+        const basicButtons = document.getElementById('basicButtons');
+        const scientificButtons = document.getElementById('scientificButtons');
+        const trigonometricButtons = document.getElementById('trigonometricButtons');
+        
+        // Mode toggle buttons
+        const modeButtons = document.querySelectorAll('.mode-btn');
+
+        // ========== INITIALIZE CALCULATOR ==========
+        function initCalculator() {
+            updateDisplay();
+            
+            // Add event listeners to all buttons
+            document.querySelectorAll('button').forEach(button => {
+                button.addEventListener('click', handleButtonClick);
+            });
+
+            // Mode toggle
+            modeButtons.forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const mode = btn.getAttribute('data-mode');
+                    switchMode(mode);
+                    
+                    // Update active button
+                    modeButtons.forEach(b => b.classList.remove('active'));
+                    btn.classList.add('active');
+                    
+                    // Update mode indicator
+                    calcMode.textContent = mode.toUpperCase();
+                });
+            });
+
+            // History panel
+            document.querySelector('[data-action="history"]').addEventListener('click', toggleHistoryPanel);
+            closeHistoryButton.addEventListener('click', toggleHistoryPanel);
+            
+            // Keyboard support
+            document.addEventListener('keydown', handleKeyboardInput);
+            
+            // Initialize particles
+            initParticles();
+        }
+
+        // ========== BUTTON CLICK HANDLER ==========
+        function handleButtonClick(e) {
+            const button = e.currentTarget;
+            const number = button.getAttribute('data-number');
+            const operation = button.getAttribute('data-operation');
+            const action = button.getAttribute('data-action');
+            const value = button.getAttribute('data-value');
+            
+            if (number !== null) {
+                inputNumber(number);
+            } else if (operation !== null) {
+                inputOperation(operation);
+            } else if (action !== null) {
+                executeAction(action);
+            } else if (value !== null) {
+                inputConstant(value);
+            }
+            
+            updateDisplay();
+        }
+
+        // ========== INPUT NUMBER ==========
+        function inputNumber(num) {
+            if (currentDisplay === '0' || currentDisplay === 'Error' || lastResult !== null) {
+                currentDisplay = num;
+                lastResult = null;
+            } else {
+                currentDisplay += num;
+            }
+        }
+
+        // ========== INPUT OPERATION ==========
+        function inputOperation(op) {
+            // Handle special operations
+            if (['x²', 'x³', '√x', '∛x', '1/x', 'log', 'ln', '10^x', 'e^x', '!', 'sin', 'cos', 'tan', 'sin⁻¹', 'cos⁻¹', 'tan⁻¹', 'log₂', '2^x', 'mod', 'abs', 'floor', 'ceil', 'csc', 'sec', 'cot', 'sinh', 'cosh', 'tanh', 'asinh', 'acosh', 'atanh'].includes(op)) {
+                performScientificOperation(op);
+                return;
+            }
+            
+            // Standard operations
+            if (previousValue === null) {
+                previousValue = parseFloat(currentDisplay);
+                expression = `${currentDisplay} ${op} `;
+                currentOperation = op;
+                currentDisplay = '0';
+            } else {
+                calculateResult();
+                expression = `${previousValue} ${op} `;
+                currentOperation = op;
+                currentDisplay = '0';
+            }
+        }
+
+        // ========== PERFORM SCIENTIFIC OPERATION ==========
+        function performScientificOperation(op) {
+            const value = parseFloat(currentDisplay);
+            let result;
+            
+            switch(op) {
+                // Powers and roots
+                case 'x²': result = value * value; break;
+                case 'x³': result = value * value * value; break;
+                case '√x': result = Math.sqrt(value); break;
+                case '∛x': result = Math.cbrt(value); break;
+                case 'x^y': 
+                    // Store for power operation
+                    previousValue = value;
+                    currentOperation = '^';
+                    expression = `${value} ^ `;
+                    currentDisplay = '0';
+                    return;
+                
+                // Exponential
+                case '10^x': result = Math.pow(10, value); break;
+                case 'e^x': result = Math.exp(value); break;
+                case '2^x': result = Math.pow(2, value); break;
+                
+                // Logarithms
+                case 'log': result = Math.log10(value); break;
+                case 'ln': result = Math.log(value); break;
+                case 'log₂': result = Math.log2(value); break;
+                
+                // Trigonometric (degree/radian conversion)
+                case 'sin': result = isDegreeMode ? Math.sin(value * Math.PI / 180) : Math.sin(value); break;
+                case 'cos': result = isDegreeMode ? Math.cos(value * Math.PI / 180) : Math.cos(value); break;
+                case 'tan': result = isDegreeMode ? Math.tan(value * Math.PI / 180) : Math.tan(value); break;
+                case 'sin⁻¹': result = isDegreeMode ? Math.asin(value) * 180 / Math.PI : Math.asin(value); break;
+                case 'cos⁻¹': result = isDegreeMode ? Math.acos(value) * 180 / Math.PI : Math.acos(value); break;
+                case 'tan⁻¹': result = isDegreeMode ? Math.atan(value) * 180 / Math.PI : Math.atan(value); break;
+                
+                // Hyperbolic
+                case 'sinh': result = Math.sinh(value); break;
+                case 'cosh': result = Math.cosh(value); break;
+                case 'tanh': result = Math.tanh(value); break;
+                case 'asinh': result = Math.asinh(value); break;
+                case 'acosh': result = Math.acosh(value); break;
+                case 'atanh': result = Math.atanh(value); break;
+                
+                // Reciprocal
+                case '1/x': result = 1 / value; break;
+                
+                // Other functions
+                case '!': result = factorial(value); break;
+                case 'mod': 
+                    previousValue = value;
+                    currentOperation = 'mod';
+                    expression = `${value} mod `;
+                    currentDisplay = '0';
+                    return;
+                case 'abs': result = Math.abs(value); break;
+                case 'floor': result = Math.floor(value); break;
+                case 'ceil': result = Math.ceil(value); break;
+                case 'rand': result = Math.random(); break;
+                
+                // Reciprocal trig functions
+                case 'csc': 
+                    const sinVal = isDegreeMode ? Math.sin(value * Math.PI / 180) : Math.sin(value);
+                    result = 1 / sinVal;
+                    break;
+                case 'sec':
+                    const cosVal = isDegreeMode ? Math.cos(value * Math.PI / 180) : Math.cos(value);
+                    result = 1 / cosVal;
+                    break;
+                case 'cot':
+                    const tanVal = isDegreeMode ? Math.tan(value * Math.PI / 180) : Math.tan(value);
+                    result = 1 / tanVal;
+                    break;
+                
+                // Percentage
+                case '%':
+                    if (previousValue !== null && currentOperation) {
+                        const percentValue = previousValue * value / 100;
+                        result = performCalculation(previousValue, percentValue, currentOperation);
+                        expression = '';
+                        previousValue = null;
+                        currentOperation = null;
+                    } else {
+                        result = value / 100;
+                    }
+                    break;
+                    
+                default: result = value;
+            }
+            
+            // Check for errors
+            if (isNaN(result) || !isFinite(result)) {
+                currentDisplay = 'Error';
+                setTimeout(() => {
+                    clearCalculator();
+                    updateDisplay();
+                }, 1500);
+            } else {
+                addToHistory(`${op}(${value}) = ${formatResult(result)}`);
+                currentDisplay = formatResult(result);
+                lastResult = result;
+            }
+        }
+
+        // ========== INPUT CONSTANT ==========
+        function inputConstant(constant) {
+            switch(constant) {
+                case 'π': currentDisplay = Math.PI.toString(); break;
+                case 'e': currentDisplay = Math.E.toString(); break;
+            }
+            lastResult = null;
+        }
+
+        // ========== EXECUTE ACTION ==========
+        function executeAction(action) {
+            switch(action) {
+                case 'ac': clearAll(); break;
+                case 'c': clearEntry(); break;
+                case 'ce': clearEntry(); break;
+                case 'backspace': backspace(); break;
+                case 'equals': calculateResult(); break;
+                case 'toggle-sign': toggleSign(); break;
+                case 'angle-toggle': toggleAngleMode(); break;
+                case 'history': toggleHistoryPanel(); break;
+                
+                // Memory functions
+                case 'mc': memory = 0; break;
+                case 'mr': currentDisplay = memory.toString(); lastResult = null; break;
+                case 'm+': memory += parseFloat(currentDisplay); break;
+                case 'm-': memory -= parseFloat(currentDisplay); break;
+                case 'ms': memory = parseFloat(currentDisplay); break;
+            }
+        }
+
+        // ========== CALCULATE RESULT ==========
+        function calculateResult() {
+            if (previousValue === null || currentOperation === null) return;
+            
+            const currentValue = parseFloat(currentDisplay);
+            let result;
+            
+            if (currentOperation === '^') {
+                result = Math.pow(previousValue, currentValue);
+            } else if (currentOperation === 'mod') {
+                result = previousValue % currentValue;
+            } else {
+                result = performCalculation(previousValue, currentValue, currentOperation);
+            }
+            
+            // Check for errors
+            if (isNaN(result) || !isFinite(result)) {
+                currentDisplay = 'Error';
+                setTimeout(() => {
+                    clearCalculator();
+                    updateDisplay();
+                }, 1500);
+            } else {
+                // Add to history
+                addToHistory(`${expression} ${currentValue} = ${formatResult(result)}`);
+                
+                // Update display
+                expressionDisplay.textContent = `${expression} ${currentValue}`;
+                currentDisplay = formatResult(result);
+                lastResult = result;
+                
+                // Reset
+                previousValue = null;
+                currentOperation = null;
+                expression = '';
+            }
+        }
+
+        // ========== PERFORM CALCULATION ==========
+        function performCalculation(a, b, operation) {
+            switch(operation) {
+                case '+': return a + b;
+                case '−': return a - b;
+                case '×': return a * b;
+                case '÷': return a / b;
+                default: return b;
+            }
+        }
+
+        // ========== FORMAT RESULT ==========
+        function formatResult(result) {
+            // If result is too large or too small, use scientific notation
+            if (Math.abs(result) > 1e10 || (Math.abs(result) < 1e-10 && result !== 0)) {
+                return result.toExponential(8);
+            }
+            
+            // Round to 10 decimal places to avoid floating point errors
+            const rounded = Math.round(result * 1e10) / 1e10;
+            
+            // Remove trailing zeros
+            return parseFloat(rounded.toString()).toString();
+        }
+
+        // ========== HELPER FUNCTIONS ==========
+        function clearAll() {
+            currentDisplay = '0';
+            expression = '';
+            previousValue = null;
+            currentOperation = null;
+            lastResult = null;
+            expressionDisplay.textContent = '';
+        }
+
+        function clearEntry() {
+            currentDisplay = '0';
+            lastResult = null;
+        }
+
+        function backspace() {
+            if (currentDisplay.length > 1) {
+                currentDisplay = currentDisplay.slice(0, -1);
+            } else {
+                currentDisplay = '0';
+            }
+            lastResult = null;
+        }
+
+        function toggleSign() {
+            if (currentDisplay !== '0') {
+                currentDisplay = currentDisplay.startsWith('-') ? 
+                    currentDisplay.slice(1) : `-${currentDisplay}`;
+            }
+        }
+
+        function toggleAngleMode() {
+            isDegreeMode = !isDegreeMode;
+            angleMode.textContent = isDegreeMode ? 'DEG' : 'RAD';
+        }
+
+        function factorial(n) {
+            if (n < 0 || !Number.isInteger(n)) return NaN;
+            if (n === 0 || n === 1) return 1;
+            let result = 1;
+            for (let i = 2; i <= n; i++) {
+                result *= i;
+            }
+            return result;
+        }
+
+        // ========== MODE SWITCHING ==========
+        function switchMode(mode) {
+            basicButtons.style.display = 'none';
+            scientificButtons.style.display = 'none';
+            trigonometricButtons.style.display = 'none';
+            
+            switch(mode) {
+                case 'basic':
+                    basicButtons.style.display = 'grid';
+                    break;
+                case 'scientific':
+                    basicButtons.style.display = 'grid';
+                    scientificButtons.style.display = 'grid';
+                    break;
+                case 'trigonometric':
+                    basicButtons.style.display = 'grid';
+                    trigonometricButtons.style.display = 'grid';
+                    break;
+            }
+        }
+
+        // ========== HISTORY FUNCTIONS ==========
+        function addToHistory(calculation) {
+            calculationHistory.unshift(calculation);
+            
+            // Keep only last 15 calculations
+            if (calculationHistory.length > 15) {
+                calculationHistory.pop();
+            }
+            
+            updateHistoryDisplay();
+        }
+
+        function updateHistoryDisplay() {
+            historyList.innerHTML = '';
+            
+            calculationHistory.forEach(item => {
+                const li = document.createElement('li');
+                li.className = 'history-item';
+                
+                // Split equation and result
+                const parts = item.split(' = ');
+                
+                li.innerHTML = `
+                    <div class="history-equation">${parts[0]}</div>
+                    <div class="history-result">= ${parts[1]}</div>
+                `;
+                
+                // Click to reuse result
+                li.addEventListener('click', () => {
+                    currentDisplay = parts[1];
+                    updateDisplay();
+                    toggleHistoryPanel();
+                });
+                
+                historyList.appendChild(li);
+            });
+        }
+
+        function toggleHistoryPanel() {
+            historyPanel.classList.toggle('active');
+        }
+
+        // ========== UPDATE DISPLAY ==========
+        function updateDisplay() {
+            mainDisplay.textContent = currentDisplay;
+            expressionDisplay.textContent = expression;
+            memoryStatus.textContent = `MEM: ${formatResult(memory)}`;
+        }
+
+        // ========== KEYBOARD SUPPORT ==========
+        function handleKeyboardInput(e) {
+            const key = e.key;
+            
+            // Prevent default for calculator keys
+            if (/^[0-9+\-*/.=]|Enter|Escape|Backspace|%|\(|\)$/.test(key)) {
+                e.preventDefault();
+            }
+            
+            // Numbers
+            if (/^[0-9]$/.test(key)) {
+                inputNumber(key);
+            }
+            // Decimal point
+            else if (key === '.') {
+                if (!currentDisplay.includes('.')) {
+                    inputNumber('.');
+                }
+            }
+            // Operations
+            else if (['+', '-', '*', '/'].includes(key)) {
+                let op;
+                switch(key) {
+                    case '+': op = '+'; break;
+                    case '-': op = '−'; break;
+                    case '*': op = '×'; break;
+                    case '/': op = '÷'; break;
+                }
+                inputOperation(op);
+            }
+            // Equals or Enter
+            else if (key === '=' || key === 'Enter') {
+                calculateResult();
+            }
+            // Escape (clear all)
+            else if (key === 'Escape') {
+                clearAll();
+            }
+            // Backspace
+            else if (key === 'Backspace') {
+                backspace();
+            }
+            // Percentage
+            else if (key === '%') {
+                inputOperation('%');
+            }
+            // Other scientific functions (with Ctrl/Cmd)
+            else if (e.ctrlKey || e.metaKey) {
+                switch(key.toLowerCase()) {
+                    case 's': performScientificOperation('sin'); break;
+                    case 'c': performScientificOperation('cos'); break;
+                    case 't': performScientificOperation('tan'); break;
+                    case 'q': performScientificOperation('√x'); break;
+                    case 'l': performScientificOperation('log'); break;
+                }
+            }
+            
+            updateDisplay();
+        }
+
+        // ========== PARTICLE BACKGROUND ==========
+        function initParticles() {
+            const canvas = document.getElementById('particles-canvas');
+            const ctx = canvas.getContext('2d');
+            
+            // Set canvas size
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+            
+            // Particle array
+            const particles = [];
+            const particleCount = 150;
+            
+            // Create particles
+            for (let i = 0; i < particleCount; i++) {
+                particles.push({
+                    x: Math.random() * canvas.width,
+                    y: Math.random() * canvas.height,
+                    radius: Math.random() * 2.5 + 0.5,
+                    speedX: Math.random() * 0.5 - 0.25,
+                    speedY: Math.random() * 0.5 - 0.25,
+                    color: `rgba(${Math.floor(Math.random() * 100 + 155)}, 
+                            ${Math.floor(Math.random() * 100 + 155)}, 
+                            255, 
+                            ${Math.random() * 0.5 + 0.1})`,
+                    glow: Math.random() * 8 + 2
+                });
+            }
+            
+            // Animation loop
+            function animateParticles() {
+                // Clear canvas with a slight fade effect
+                ctx.fillStyle = 'rgba(10, 10, 26, 0.05)';
+                ctx.fillRect(0, 0, canvas.width, canvas.height);
+                
+                // Update and draw particles
+                particles.forEach(particle => {
+                    // Update position
+                    particle.x += particle.speedX;
+                    particle.y += particle.speedY;
+                    
+                    // Bounce off edges
+                    if (particle.x < 0 || particle.x > canvas.width) particle.speedX *= -1;
+                    if (particle.y < 0 || particle.y > canvas.height) particle.speedY *= -1;
+                    
+                    // Draw particle with glow effect
+                    ctx.beginPath();
+                    ctx.arc(particle.x, particle.y, particle.radius, 0, Math.PI * 2);
+                    
+                    // Create gradient for glow
+                    const gradient = ctx.createRadialGradient(
+                        particle.x, particle.y, 0,
+                        particle.x, particle.y, particle.glow
+                    );
+                    
+                    gradient.addColorStop(0, particle.color);
+                    gradient.addColorStop(1, 'rgba(100, 150, 255, 0)');
+                    
+                    ctx.fillStyle = gradient;
+                    ctx.fill();
+                });
+                
+                requestAnimationFrame(animateParticles);
+            }
+            
+            // Start animation
+            animateParticles();
+            
+            // Handle window resize
+            window.addEventListener('resize', () => {
+                canvas.width = window.innerWidth;
+                canvas.height = window.innerHeight;
+            });
+        }
+
+        // ========== INITIALIZE ==========
+        document.addEventListener('DOMContentLoaded', initCalculator);
+    </script>
+</body>
+</html>
